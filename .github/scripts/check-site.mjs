@@ -44,7 +44,7 @@ function localScript(page, tag) {
   if (!/^[\w.-]+(?:\/[\w.-]+)*\.m?js(?:\?v=[\d.]+)?$/i.test(src) || src.split('/').includes('..')) return false;
   const file = src.split('?')[0];
   const integrity = attribute(tag, 'integrity');
-  if (file === 'assets/js/jquery.min.js' && !integrity) return false;
+  if (file === 'assets/js/navigation.js' && !integrity) return false;
   try {
     const bytes = readFileSync(join(dirname(page), file));
     return !integrity || integrity === 'sha256-' + createHash('sha256').update(bytes).digest('base64');
