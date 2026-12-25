@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 	<meta charset="utf-8" />
-	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'none'; style-src 'self'; img-src 'none'; font-src 'none'; connect-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'" />
+	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'" />
 	<meta name="referrer" content="no-referrer" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 	<title>Coursework | Connor J. Page</title>
@@ -13,6 +13,9 @@
 	<meta property="og:title" content="Coursework | Connor J. Page" />
 	<meta property="og:description" content="Selected coursework spanning software development, systems, cybersecurity, data analytics, and digital design." />
 	<meta property="og:url" content="https://connor-page3.github.io/ConnorPageWebsite/exp.html" />
+	<link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+	<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+	<meta property="og:image" content="https://connor-page3.github.io/ConnorPageWebsite/images/banner-small.webp" />
 	<link rel="stylesheet" href="assets/css/coursework.css" />
 </head>
 <body>
@@ -35,7 +38,7 @@
 				<p class="eyebrow">Academic foundation</p>
 				<h1 id="coursework-title">Relevant coursework</h1>
 				<p class="hero-summary">A four-year progression through software development, systems analysis, cybersecurity, data analytics, and visual communication.</p>
-				<div class="topic-list" aria-label="Primary subject areas">
+				<div class="topic-list" role="group" aria-label="Primary subject areas">
 					<span>Software</span>
 					<span>Systems</span>
 					<span>Cybersecurity</span>

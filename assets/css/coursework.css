@@ -2,7 +2,7 @@
 	--navy-950: #071d2a;
 	--navy-900: #0a2a3d;
 	--navy-800: #103f59;
-	--blue-600: #177eaa;
+	--blue-600: #116c91;
 	--cyan-300: #8bdcf5;
 	--cyan-100: #d8f6ff;
 	--ink: #17242c;
@@ -80,6 +80,7 @@ a:focus-visible {
 
 .nav-links {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 1.5rem;
 }
 
@@ -125,6 +126,7 @@ p {
 }
 
 h1 {
+	overflow-wrap: anywhere;
 	font-size: clamp(2.5rem, 7vw, 5.25rem);
 	letter-spacing: -0.045em;
 	line-height: 1;
@@ -198,6 +200,7 @@ h1 {
 }
 
 .course-card {
+	overflow-wrap: anywhere;
 	background: var(--surface);
 	border: 1px solid var(--border);
 	border-radius: 0.8rem;

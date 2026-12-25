@@ -1,0 +1,5 @@
+# For deployment at the origin root. Project subdirectories cannot set crawler policy.
+User-agent: *
+Allow: /
+
+Sitemap: https://connor-page3.github.io/ConnorPageWebsite/sitemap.xml

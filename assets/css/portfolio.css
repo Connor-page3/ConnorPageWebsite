@@ -25,11 +25,44 @@ body::before {
 	position: fixed;
 	inset: 0;
 	z-index: -1;
-	background: linear-gradient(#03142078, #05131a9c), url("../../images/banner.jpg") center / cover;
+	background: linear-gradient(#03142099, #05131aa8), url("../../images/banner.webp") center / cover;
+}
+@media (max-width: 48rem) {
+	body::before {
+		background-image: linear-gradient(#03142099, #05131aa8), url("../../images/banner-small.webp");
+	}
 }
 a { color: inherit; text-underline-offset: .24em; }
 a:hover { color: var(--portfolio-accent); }
 :focus-visible { outline: 3px solid var(--portfolio-accent); outline-offset: 4px; }
+.skip {
+	position: fixed;
+	inset: .5rem auto auto .5rem;
+	z-index: 3;
+	padding: .6rem 1rem;
+	background: var(--night);
+	transform: translateY(-150%);
+}
+.skip:focus { transform: none; }
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	clip-path: inset(50%);
+	overflow: hidden;
+	white-space: nowrap;
+}
+.icon {
+	width: 1em;
+	height: 1em;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	vertical-align: middle;
+}
+.logo { stroke: none; fill: currentColor; }
 h1, h2, h3, p, ul { margin: 0; }
 ul { padding: 0; list-style: none; }
 h1, h2, h3 {
@@ -89,11 +122,12 @@ h3 { font-size: 1.02rem; }
 	text-transform: inherit;
 	letter-spacing: inherit;
 }
-.masthead button span {
-	width: 1.3rem;
-	font-size: 1rem;
+.masthead button .icon {
+	font-size: 1.25rem;
 	margin-left: .35rem;
 }
+.masthead button[aria-expanded="false"] .icon:last-child,
+.masthead button[aria-expanded="true"] .icon:first-child { display: none; }
 .masthead button:is(:hover, [aria-expanded="true"]) { color: var(--portfolio-accent); }
 #navigation:not([hidden]) {
 	display: flex;
@@ -173,7 +207,7 @@ h1::after {
 	bottom: 1.7rem;
 	text-decoration: none;
 }
-.explore span { font-size: 1.2rem; }
+.explore .icon { font-size: 1.25rem; margin: auto; }
 #one { background: #091722bc; }
 .bio { max-width: 54rem; margin: auto; }
 .bio > p { max-width: 46rem; margin: auto; }
@@ -372,7 +406,7 @@ h1::after {
 }
 
 .career-references span {
-	color: rgba(245, 251, 253, 0.58);
+	color: rgba(245, 251, 253, 0.85);
 	font-size: 0.64rem;
 	font-weight: 700;
 	letter-spacing: 0.12em;
@@ -419,7 +453,7 @@ h1::after {
 	border-top: 1px solid #ffffff63;
 	padding-top: 1.5rem;
 }
-.disciplines .fas {
+.disciplines .icon {
 	color: var(--portfolio-accent);
 	font-size: 1.4rem;
 }

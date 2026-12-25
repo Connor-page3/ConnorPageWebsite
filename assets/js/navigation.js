@@ -5,7 +5,6 @@ const navigation = document.getElementById('navigation');
 function showMenu(open) {
 	navigation.hidden = !open;
 	toggle.setAttribute('aria-expanded', String(open));
-	toggle.firstElementChild.className = open ? 'fas fa-times' : 'fas fa-bars';
 }
 
 showMenu(false);

@@ -6,8 +6,10 @@
   const timeLabel = document.querySelector("#time-label");
   const stars = document.querySelector("#stars");
   const controls = document.querySelector(".controls");
+  const motionButton = document.querySelector("#motion-toggle");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  if (!scene || !slider || !timeLabel || !stars) return;
+  if (!scene || !slider || !timeLabel || !stars || !controls || !motionButton) return;
 
   const clamp = (value, min = 0, max = 1) => Math.min(Math.max(value, min), max);
   const smoothstep = (edge0, edge1, value) => {
@@ -25,7 +27,10 @@
 
   let time = Number(slider.value) / 100;
   let sunX = window.matchMedia("(max-width: 720px)").matches ? 0.92 : 0.58;
-  let dragging = false;
+  const setMotion = (enabled) => {
+    scene.classList.toggle("is-animated", enabled);
+    motionButton.textContent = enabled ? "Pause animation" : "Play animation";
+  };
 
   const getPeriod = (value) => {
     if (value < 0.2) return "Morning light";
@@ -63,34 +68,32 @@
     const value = Math.round(time * 100);
     if (Number(slider.value) !== value) slider.value = String(value);
     slider.style.setProperty("--slider-progress", `${value}%`);
-    timeLabel.value = getPeriod(time);
+    const period = getPeriod(time);
+    if (timeLabel.value !== period) timeLabel.value = period;
+    slider.setAttribute("aria-valuetext", `${period}, ${value}%`);
   };
 
   const updateFromPointer = (event) => {
     const bounds = scene.getBoundingClientRect();
     sunX = clamp((event.clientX - bounds.left) / bounds.width, 0.08, 0.92);
-    time = clamp((event.clientY - bounds.top) / bounds.height, 0.04, 0.98);
+    time = clamp((event.clientY - bounds.top) / bounds.height);
     render();
   };
 
-  scene.addEventListener("pointerdown", (event) => {
-    if (controls?.contains(event.target)) return;
-    dragging = true;
-    scene.setPointerCapture(event.pointerId);
-    updateFromPointer(event);
+  // Use taps, not touch drags, so scrolling and zooming never move the sun.
+  scene.addEventListener("click", (event) => {
+    if (!controls.contains(event.target) && event.detail) updateFromPointer(event);
   });
-
   scene.addEventListener("pointermove", (event) => {
-    if (controls?.contains(event.target)) return;
-    if (event.pointerType === "mouse" || dragging) updateFromPointer(event);
+    if (event.pointerType === "mouse" && scene.classList.contains("is-animated") &&
+        !controls.contains(event.target)) updateFromPointer(event);
   });
 
-  scene.addEventListener("pointerup", () => {
-    dragging = false;
+  motionButton.addEventListener("click", () => {
+    setMotion(!scene.classList.contains("is-animated"));
   });
-
-  scene.addEventListener("pointercancel", () => {
-    dragging = false;
+  reducedMotion.addEventListener("change", () => {
+    if (reducedMotion.matches) setMotion(false);
   });
 
   slider.addEventListener("input", () => {
@@ -99,23 +102,23 @@
   });
 
   scene.addEventListener("keydown", (event) => {
-    if (event.target === slider) return;
+    if (event.target !== scene) return;
     const step = event.shiftKey ? 0.1 : 0.025;
     if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
       event.preventDefault();
-      time = clamp(time - step, 0.04, 0.98);
+      time = clamp(time - step);
       render();
     } else if (event.key === "ArrowRight" || event.key === "ArrowUp") {
       event.preventDefault();
-      time = clamp(time + step, 0.04, 0.98);
+      time = clamp(time + step);
       render();
     } else if (event.key === "Home") {
       event.preventDefault();
-      time = 0.04;
+      time = 0;
       render();
     } else if (event.key === "End") {
       event.preventDefault();
-      time = 0.98;
+      time = 1;
       render();
     }
   });
@@ -134,4 +137,7 @@
   stars.appendChild(starFragment);
 
   render();
+  setMotion(!reducedMotion.matches);
+  motionButton.hidden = false;
+  slider.disabled = false;
 })();

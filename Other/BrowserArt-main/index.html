@@ -2,12 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'none'; font-src 'none'; connect-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'" />
   <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="An interactive pure-CSS sunset study by Connor J. Page. Move through daylight, golden hour, and night." />
   <meta name="theme-color" content="#11182c" />
   <title>Gradient Sunset | Browser Art</title>
+  <link rel="canonical" href="https://connor-page3.github.io/ConnorPageWebsite/Other/BrowserArt-main/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Gradient Sunset | Browser Art" />
+  <meta property="og:description" content="Explore an interactive CSS landscape by Connor J. Page, from morning light to a starry night." />
+  <meta property="og:url" content="https://connor-page3.github.io/ConnorPageWebsite/Other/BrowserArt-main/" />
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
   <link rel="stylesheet" href="scribbler-global.css" />
   <link rel="stylesheet" href="scribbler-landing.css" />
 </head>
@@ -15,7 +22,7 @@
   <a class="skip-link" href="#artwork">Skip to the artwork</a>
 
   <header class="site-header">
-    <a class="brand" href="../../index.html" aria-label="Return to Connor J. Page portfolio">
+    <a class="brand" href="../../index.html">
       <span>Connor J. Page</span>
       <small>Browser Art</small>
     </a>
@@ -29,7 +36,8 @@
         id="scene"
         tabindex="0"
         role="group"
-        aria-label="Interactive sunset. Move your pointer or drag across the scene to change the time of day. Use left and right arrow keys to adjust time."
+        aria-label="Interactive sunset"
+        aria-describedby="time-help"
       >
         <div class="sky sky-day" aria-hidden="true"></div>
         <div class="sky sky-sunset" aria-hidden="true"></div>
@@ -59,9 +67,9 @@
           <p>Move through the sky and watch the horizon change.</p>
         </div>
 
-        <div class="controls" aria-label="Sunset controls">
+        <div class="controls" role="group" aria-label="Sunset controls">
           <div class="control-copy">
-            <span>Time of day</span>
+            <label for="time-control">Time of day</label>
             <output id="time-label" for="time-control">Golden hour</output>
           </div>
           <input
@@ -70,9 +78,13 @@
             min="0"
             max="100"
             value="52"
-            aria-label="Time of day"
+            disabled
           />
-          <p>Drag across the artwork, use the slider, or press the arrow keys.</p>
+          <div class="control-actions">
+            <p id="time-help">Tap the scene, move the slider, or use the arrow keys to change the time.</p>
+            <button id="motion-toggle" type="button" hidden>Play animation</button>
+          </div>
+          <noscript>JavaScript is off. The scene stays at golden hour.</noscript>
         </div>
       </div>
     </section>
@@ -112,6 +124,6 @@
     <a href="../../index.html">Return to the portfolio</a>
   </footer>
 
-  <script src="art.js"></script>
+  <script src="art.js?v=2" integrity="sha256-c0mDw7lObUx6p1IR0NxFdeyGPil+IImUGA5mON5PgSQ="></script>
 </body>
 </html>

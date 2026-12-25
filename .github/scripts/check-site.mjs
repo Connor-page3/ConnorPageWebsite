@@ -31,9 +31,9 @@ function validPolicy(head, hasScripts) {
     if (rules.has(name) || /^(script|style)-src-/.test(name)) return false;
     rules.set(name, values.join(' '));
   }
-  return rules.get('default-src') === "'self'" && rules.get('style-src') === "'self'" &&
+  return rules.get('default-src') === "'none'" && rules.get('style-src') === "'self'" &&
     rules.get('script-src') === (hasScripts ? "'self'" : "'none'") &&
-    ["'none'", "'self'", "'self' data:"].includes(rules.get('img-src')) &&
+    ["'none'", "'self'"].includes(rules.get('img-src')) &&
     ["'none'", "'self'"].includes(rules.get('font-src')) &&
     ['base-uri', 'object-src', 'frame-src', 'connect-src', 'worker-src', 'form-action']
       .every(name => rules.get(name) === "'none'");
@@ -44,10 +44,10 @@ function localScript(page, tag) {
   if (!/^[\w.-]+(?:\/[\w.-]+)*\.m?js(?:\?v=[\d.]+)?$/i.test(src) || src.split('/').includes('..')) return false;
   const file = src.split('?')[0];
   const integrity = attribute(tag, 'integrity');
-  if (file === 'assets/js/navigation.js' && !integrity) return false;
+  if (!integrity) return false;
   try {
     const bytes = readFileSync(join(dirname(page), file));
-    return !integrity || integrity === 'sha256-' + createHash('sha256').update(bytes).digest('base64');
+    return integrity === 'sha256-' + createHash('sha256').update(bytes).digest('base64');
   } catch {
     return false;
   }

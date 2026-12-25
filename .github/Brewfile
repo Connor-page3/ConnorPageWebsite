@@ -1,0 +1,6 @@
+# Optional local preview, QA and asset maintenance only.
+brew "caddy"
+brew "node"
+brew "vnu"
+brew "webp"
+brew "exiftool"
