@@ -1,0 +1,16 @@
+/* Google Fonts Open Sans v44, Latin variable subset. See ../webfonts/OpenSans-OFL.txt. */
+@font-face {
+	font-family: "Open Sans";
+	font-style: normal;
+	font-weight: 400 800;
+	font-display: swap;
+	src: url("../webfonts/open-sans-latin-normal.woff2") format("woff2");
+}
+
+@font-face {
+	font-family: "Open Sans";
+	font-style: italic;
+	font-weight: 400 800;
+	font-display: swap;
+	src: url("../webfonts/open-sans-latin-italic.woff2") format("woff2");
+}
