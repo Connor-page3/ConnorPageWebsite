@@ -11,3 +11,6 @@ USER.md
 openclaw-workspace-state.json
 .openclaw/
 memory/
+
+# Keep local audit reports out of the public site.
+/SECURITY_REPORT.md
