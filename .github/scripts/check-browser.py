@@ -77,8 +77,9 @@ def check_home(page, resources):
     page.keyboard.press("Enter")
     expect(page.locator("main")).to_be_focused()
     banner = "banner-small.webp" if page.viewport_size["width"] <= 768 else "banner.webp"
-    if PREFIX + "images/" + banner not in resources:
-        raise AssertionError("missing responsive banner")
+    banners = {path for path in resources if path.startswith(PREFIX + "images/banner")}
+    if banners != {PREFIX + "images/" + banner}:
+        raise AssertionError("expected only the matching responsive banner")
     contact = page.locator('nav#navigation a[href="#cta"]')
     expect(toggle).to_have_attribute("aria-expanded", "false")
     toggle.click()

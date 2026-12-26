@@ -73,6 +73,14 @@
     slider.setAttribute("aria-valuetext", `${period}, ${value}%`);
   };
 
+  // Coalesce high-frequency mouse movement. Direct input always takes priority.
+  let pendingFrame = null;
+  let lastPointer;
+  const cancelHover = () => {
+    if (pendingFrame !== null) cancelAnimationFrame(pendingFrame);
+    pendingFrame = null;
+  };
+
   const updateFromPointer = (event) => {
     const bounds = scene.getBoundingClientRect();
     sunX = clamp((event.clientX - bounds.left) / bounds.width, 0.08, 0.92);
@@ -82,11 +90,18 @@
 
   // Use taps, not touch drags, so scrolling and zooming never move the sun.
   scene.addEventListener("click", (event) => {
+    cancelHover();
     if (!controls.contains(event.target) && event.detail) updateFromPointer(event);
   });
   scene.addEventListener("pointermove", (event) => {
-    if (event.pointerType === "mouse" && scene.classList.contains("is-animated") &&
-        !controls.contains(event.target)) updateFromPointer(event);
+    if (event.pointerType !== "mouse" || !scene.classList.contains("is-animated") ||
+        controls.contains(event.target)) return;
+    lastPointer = event;
+    if (pendingFrame !== null) return;
+    pendingFrame = requestAnimationFrame(() => {
+      pendingFrame = null;
+      if (scene.classList.contains("is-animated")) updateFromPointer(lastPointer);
+    });
   });
 
   motionButton.addEventListener("click", () => {
@@ -97,12 +112,14 @@
   });
 
   slider.addEventListener("input", () => {
+    cancelHover();
     time = Number(slider.value) / 100;
     render();
   });
 
   scene.addEventListener("keydown", (event) => {
     if (event.target !== scene) return;
+    cancelHover();
     const step = event.shiftKey ? 0.1 : 0.025;
     if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
       event.preventDefault();

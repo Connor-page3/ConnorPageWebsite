@@ -559,6 +559,10 @@ h1::after {
 	.career-details { overflow-wrap: anywhere; }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition { navigation: auto; }
+}
+
 @media (prefers-reduced-motion: reduce) {
 	:root { scroll-behavior: auto; }
 }

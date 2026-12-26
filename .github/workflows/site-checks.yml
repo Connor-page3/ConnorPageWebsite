@@ -18,3 +18,4 @@ jobs:
         with:
           persist-credentials: false
       - run: node .github/scripts/check-site.mjs
+      - run: node .github/scripts/check-links.mjs
