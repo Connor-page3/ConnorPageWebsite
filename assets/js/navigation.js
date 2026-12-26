@@ -30,3 +30,22 @@ navigation.addEventListener('click', event => {
 	if (event.target.closest('a')) showMenu(false);
 });
 window.addEventListener('hashchange', () => showMenu(false));
+
+// Keep the fixed header out of the way while the hero is on screen.
+const banner = document.getElementById('banner');
+const header = document.querySelector('.masthead');
+if ('IntersectionObserver' in window) {
+	new IntersectionObserver(([entry]) => {
+		header.classList.toggle('over-banner', entry.isIntersecting);
+	}, { rootMargin: `-${header.offsetHeight}px 0px 0px` }).observe(banner);
+}
+
+// Never make visitors wait through the intro to navigate or follow a deep link.
+function finishIntro() {
+	banner.classList.add('skip-intro');
+}
+
+if (location.hash || window.scrollY) finishIntro();
+document.addEventListener('focusin', finishIntro, { once: true });
+window.addEventListener('scroll', finishIntro, { once: true });
+banner.addEventListener('pointerdown', finishIntro, { once: true });

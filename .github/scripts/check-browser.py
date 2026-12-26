@@ -64,6 +64,25 @@ def check_width(page):
 
 
 def check_home(page, resources):
+    expect(page.locator("#cta p:has(.credential-link)")).to_have_text(
+        "Explore my experience or get in touch to talk systems, security, data, or a new project.")
+    links = page.locator("#cta .credential-link")
+    expect(links).to_have_text(["systems", "security", "data"])
+    for link, path in zip(links.all(), ("exp.html", "Security_Plus.html", "Other/BrowserArt-main/")):
+        expect(link).to_have_attribute("href", path)
+
+    # The normal suite starts with reduced motion. Test the first visit too.
+    expect(page.locator("#banner h1")).to_have_css("animation-name", "none")
+    page.emulate_media(reduced_motion="no-preference")
+    page.reload()
+    names = page.evaluate("document.getAnimations().map(a => a.animationName)")
+    if names.count("hero-line") != 2 or not {"hero-name", "hero-reveal", "hero-explore"}.issubset(names):
+        raise AssertionError("missing hero intro animation")
+    page.evaluate("document.getAnimations().forEach(a => a.finish())")
+    expect(page.locator("#banner h1")).to_have_css("opacity", "1")
+    expect(page.locator("#banner .explore")).to_have_css("opacity", "1")
+    page.emulate_media(reduced_motion="reduce")
+
     if not page.evaluate("""async () => {
         const faces = await document.fonts.load('400 16px "Open Sans"', 'Portfolio');
         return faces.length > 0 && faces.every(f => f.status === 'loaded');

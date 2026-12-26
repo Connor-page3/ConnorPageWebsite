@@ -90,6 +90,8 @@ h3 { font-size: 1.02rem; }
 }
 
 /* Navigation is a regular list of links until the menu control is ready. */
+/* Prevent mobile scroll restoration from anchoring to the expanded fallback menu. */
+body:has(.masthead button[hidden]) { overflow-anchor: none; }
 .masthead {
 	display: flex;
 	flex-wrap: wrap;
@@ -104,6 +106,9 @@ h3 { font-size: 1.02rem; }
 	z-index: 2;
 	background: linear-gradient(#041019c9, #071825f5);
 }
+header.masthead.over-banner { background: transparent; }
+.over-banner button { text-shadow: 0 1px 4px black; }
+.over-banner .brand:not(:focus) { opacity: 0; pointer-events: none; }
 .masthead a { text-decoration: none; }
 .brand {
 	display: grid;
@@ -152,6 +157,7 @@ button:not([hidden]) + #navigation a + a { border-top: 1px solid #ffffff29; }
 
 /* Landing photograph and section links */
 #banner {
+	isolation: isolate;
 	min-height: 100vh;
 	min-height: 100svh;
 	display: grid;
@@ -161,19 +167,26 @@ button:not([hidden]) + #navigation a + a { border-top: 1px solid #ffffff29; }
 	position: relative;
 	text-shadow: 0 .125rem 1.5rem #08151b;
 }
-h1 {
+#banner h1 {
+	position: relative;
+	z-index: 1;
+	width: min(86vw, 56rem);
+	padding-block: .35em;
+	margin: 0 auto .5em;
 	font-size: clamp(1.68rem, 7.4vw, 4.5rem);
 	line-height: 1.12;
 	letter-spacing: .09em;
 }
-h1::after {
+#banner h1::before,
+#banner h1::after {
 	content: "";
-	display: block;
-	margin: 1.5rem auto;
-	width: 3.5rem;
-	height: 3px;
-	background: var(--portfolio-accent);
+	position: absolute;
+	inset-inline: 0;
+	height: 2px;
+	background: white;
 }
+#banner h1::before { top: 0; transform-origin: left; }
+#banner h1::after { bottom: 0; transform-origin: right; }
 .summary {
 	text-transform: uppercase;
 	letter-spacing: .075em;
@@ -561,6 +574,42 @@ h1::after {
 
 @media (prefers-reduced-motion: no-preference) {
 	@view-transition { navigation: auto; }
+
+	/* The resting state is fully visible, even without scripts or animations. */
+	@keyframes hero-name {
+		from { opacity: 0; transform: scale(.95); }
+	}
+	@keyframes hero-line {
+		from { transform: scaleX(0); }
+	}
+	@keyframes hero-reveal {
+		from { opacity: 1; }
+	}
+	@keyframes hero-explore {
+		from { opacity: 0; transform: translateY(1.5rem); }
+	}
+	@keyframes hero-pending {
+		from, to { pointer-events: none; }
+	}
+	#banner:not(.skip-intro) .buttons { animation: hero-pending 2.4s; }
+	#banner:not(.skip-intro) h1 { animation: hero-name .5s ease .1s backwards; }
+	#banner:not(.skip-intro) h1::before,
+	#banner:not(.skip-intro) h1::after { animation: hero-line .85s ease .35s backwards; }
+	#banner:not(.skip-intro)::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background: black;
+		pointer-events: none;
+		opacity: 0;
+		animation: hero-reveal 3s ease-in-out 1.35s backwards;
+	}
+	#banner:not(.skip-intro) .explore {
+		z-index: 1;
+		animation: hero-explore .75s ease 3.6s backwards, hero-pending 3.6s;
+	}
+	#banner:focus-within::after { display: none; }
+	#banner .explore:focus { animation: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
