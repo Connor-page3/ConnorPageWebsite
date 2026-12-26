@@ -88,13 +88,44 @@
     render();
   };
 
-  // Use taps, not touch drags, so scrolling and zooming never move the sun.
-  scene.addEventListener("click", (event) => {
+  // Leave vertical touch swipes and pinch zoom to the browser. A sideways
+  // start commits to a drag; a tap is applied on release, not on scroll.
+  let drag = null;
+  scene.addEventListener("pointerdown", (event) => {
     cancelHover();
-    if (!controls.contains(event.target) && event.detail) updateFromPointer(event);
+    if (!event.isPrimary) {
+      drag = null;
+      return;
+    }
+    if (event.button !== 0 || controls.contains(event.target)) return;
+    scene.setPointerCapture(event.pointerId);
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, active: event.pointerType !== "touch" };
+    if (drag.active) updateFromPointer(event);
+  });
+  scene.addEventListener("pointerup", (event) => {
+    if (drag?.id !== event.pointerId) return;
+    updateFromPointer(event);
+    drag = null;
+  });
+  scene.addEventListener("lostpointercapture", (event) => {
+    if (drag?.id === event.pointerId) drag = null;
   });
   scene.addEventListener("pointermove", (event) => {
-    if (event.pointerType !== "mouse" || !scene.classList.contains("is-animated") ||
+    if (drag?.id === event.pointerId) {
+      if (!drag.active) {
+        const dx = Math.abs(event.clientX - drag.x);
+        const dy = Math.abs(event.clientY - drag.y);
+        if (Math.max(dx, dy) < 6) return;
+        if (dy > dx) {
+          drag = null;
+          return;
+        }
+        drag.active = true;
+      }
+      updateFromPointer(event);
+      return;
+    }
+    if (drag || event.buttons || event.pointerType !== "mouse" || !scene.classList.contains("is-animated") ||
         controls.contains(event.target)) return;
     lastPointer = event;
     if (pendingFrame !== null) return;

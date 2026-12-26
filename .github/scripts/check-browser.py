@@ -81,7 +81,17 @@ def check_home(page, resources):
     page.evaluate("document.getAnimations().forEach(a => a.finish())")
     expect(page.locator("#banner h1")).to_have_css("opacity", "1")
     expect(page.locator("#banner .explore")).to_have_css("opacity", "1")
+    page.locator("#banner .explore").click()
+    expect(page.locator(".masthead .brand")).to_have_css("opacity", "1")
+    landing = page.locator("#one").evaluate(
+        "el => el.getBoundingClientRect().top - document.querySelector('.masthead').offsetHeight")
+    if abs(landing) > 1:
+        raise AssertionError("Explore did not land below the masthead")
     page.emulate_media(reduced_motion="reduce")
+    page.locator(".masthead .brand").click()
+    expect(page.locator("#name")).to_be_in_viewport()
+    page.evaluate("history.replaceState(null, '', location.pathname)")
+    page.reload()
 
     if not page.evaluate("""async () => {
         const faces = await document.fonts.load('400 16px "Open Sans"', 'Portfolio');
@@ -104,6 +114,15 @@ def check_home(page, resources):
     toggle.click()
     expect(toggle).to_have_attribute("aria-expanded", "true")
     expect(contact).to_be_visible()
+    drawer = page.get_by_role("dialog", name="Site menu")
+    expect(drawer).to_be_visible()
+    box = drawer.bounding_box()
+    if not box or box["x"] <= 0 or abs(box["height"] - page.viewport_size["height"]) > 1:
+        raise AssertionError("expected a full-height side drawer with visible backdrop")
+    page.mouse.click(10, 100)
+    expect(drawer).to_be_hidden()
+    expect(toggle).to_be_focused()
+    toggle.click()
     check_width(page)
     contact.focus()
     page.keyboard.press("Escape")
@@ -113,6 +132,7 @@ def check_home(page, resources):
     contact.click()
     expect(toggle).to_have_attribute("aria-expanded", "false")
     expect(page.locator("#cta")).to_be_in_viewport()
+    expect(page.locator("#cta")).to_be_focused()
 
     photos = set()
     for img in page.locator("img").all():
@@ -138,6 +158,14 @@ def check_art(page):
     expect(motion).to_have_text("Pause animation")
     motion.click()
     expect(page.locator(".aircraft-flight")).to_have_css("animation-play-state", "paused")
+    # A deliberate drag should work even when passive hover and motion are disabled.
+    scene = page.locator("#scene")
+    scene.hover(position={"x": 20, "y": 120})
+    page.mouse.down()
+    bounds = scene.bounding_box()
+    page.mouse.move(bounds["x"] + bounds["width"] / 2, bounds["y"] + 130, steps=4)
+    expect(scene).to_have_css("--sun-x", "50.00%")
+    page.mouse.up()
     for key, text in (("End", "Night"), ("Home", "Morning light")):
         control.press(key)
         expect(label).to_have_text(text)
